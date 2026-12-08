@@ -10,7 +10,7 @@
 #include <alertObj.h>
 #include <handlers.h>
 #include <GPSReader.h>
-
+#include <rectObj.h>
 
 
 
@@ -271,16 +271,30 @@ class GPSLatLon :	public drawGroup {
 };
 
 
-// **************************************************************
+// ***************************************************************************************
 // valueEditDbox
-// **************************************************************
+// ***************************************************************************************
 
+#define DBOX_X		40
+#define DBOX_Y		100
+#define DBOX_W		240
+#define DBOX_H		130
+
+#define MSG_X		5		// Offset from original.
+#define MSG_Y		20
+#define MSG_W		30		// Also offset from original.
+#define MSG_H		60
+
+#define ERECT_X	20
+#define ERECT_Y	90
+#define ERECT_W	100
+#define ERECT_H	17
 
 class valueField;
 
 
 class valueEditDbox :	public alertObj,
-									public kbdUser {
+								public kbdUser {
 
 public:
 			valueEditDbox(valueField* inField,const char* alertMsg,screenTypes inType=sType240x320);
@@ -290,13 +304,14 @@ virtual	~valueEditDbox(void);
 
 			valueField*	ourValueField;
 			editLabel*	editField;
+			rectObj*		editFrame;
 };
 
 
 
-// **********************************************************************
+// ***************************************************************************************
 // valueField - A clickable field to edit a value. Brings up modal Dbox.
-// **********************************************************************
+// ***************************************************************************************
 
 enum valueType {
 
@@ -313,14 +328,15 @@ class valueField :	public erasableText,
 				valueField(rect* inRect,valueType inType,const char* inMsg);
 	virtual	~valueField(void);
 	
-	virtual	void	doAction(void);
-	virtual	void	updateValue(const char* newValue);
-	virtual	void	handleCom(stdComs comID);
+	virtual	void		doAction(void);
+	virtual	void		updateValue(const char* newValue);
+	virtual	void		handleCom(stdComs comID);
+	virtual	double	getNumValue(void);
 	
-				valueType				ourType;
-				char*						ourMsg;
+				valueType		ourType;
+				char*				ourMsg;
 				valueEditDbox*	ourDbox;
-				eventSet					savedEventSet;
+				eventSet			savedEventSet;
 };
 
 #endif

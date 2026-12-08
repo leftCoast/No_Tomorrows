@@ -7,6 +7,8 @@
 
 colorObj	darkYellow;
 
+
+
 // ***************************************************************************************
 // typeFace setup.
 // ***************************************************************************************	
@@ -104,6 +106,7 @@ void typeFaceSetup(void) {
 }
 
 
+
 // ***************************************************************************************
 // colorCircle
 // ***************************************************************************************
@@ -128,7 +131,9 @@ void colorCircle::drawSelf(void) {
 
 
 
-// ************* valueBox *************	
+// ***************************************************************************************
+// valueBox 	
+// ***************************************************************************************
 
 
 valueBox::valueBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt, int inPrec)
@@ -235,7 +240,9 @@ void valueBox::idle(void) {
 
 
 
-// *************  NMEABox  *************
+// ***************************************************************************************
+// NMEABox
+// ***************************************************************************************
 
 
 NMEABox::NMEABox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -249,7 +256,9 @@ void NMEABox::setHandler(msgHandler* inHandler) { ourHandler = inHandler; }
 
 
 
-// *************  speedBox *************
+// ***************************************************************************************
+// speedBox
+// ***************************************************************************************
 
 
 speedBox::speedBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -271,7 +280,9 @@ void speedBox::updateData(void) {
 
 
 
-// *************  depthBox *************
+// ***************************************************************************************
+// depthBox
+// ***************************************************************************************
 
 
 depthBox::depthBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -301,7 +312,9 @@ void depthBox::updateData(void) {
 
 
 
-// ************  bearingBox ************
+// ***************************************************************************************
+// bearingBox
+// ***************************************************************************************
 
 	
 bearingBox::bearingBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -315,7 +328,9 @@ void bearingBox::updateData(void) { setValue(ourNavigator->getBearing(true));	}
 
 
 
-// ************ distanceBox ************
+// ***************************************************************************************
+// distanceBox
+// ***************************************************************************************
 
 	
 distanceBox::distanceBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -329,7 +344,9 @@ void distanceBox::updateData(void) { setValue(ourNavigator->getDistance());	}
 
 
 
-// ************ COGBox ************
+// ***************************************************************************************
+// COGBox
+// ***************************************************************************************
 
 	
 COGBox::COGBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
@@ -349,8 +366,11 @@ void COGBox::updateData(void) {
 }
 
 
-// ************ barometerBox ************
 
+// ***************************************************************************************
+// barometerBox
+// ***************************************************************************************
+	
 	
 barometerBox::barometerBox(int inX,int inY,int inWidth,int inHeight,const char* inLabel,const char* inTypeTxt,int inPrec)
 	: NMEABox(inX,inY,inWidth,inHeight,inLabel,inTypeTxt,inPrec) { }
@@ -370,7 +390,10 @@ void barometerBox::updateData(void) {
 }
 
 
-// *************     fixLED      *************
+
+// ***************************************************************************************
+// fixLED
+// ***************************************************************************************
 
 
 fixLED::fixLED(int inX,int inY)
@@ -428,7 +451,9 @@ void fixLED::drawSelf(void) { /*screen->drawRect(this,&cyan);*/ }
 
 
 
-// *************     GPSDateTime      *************
+// ***************************************************************************************
+// GPSDateTime
+// ***************************************************************************************
 
 
 GPSDateTime::GPSDateTime(int inX,int inY)
@@ -472,8 +497,9 @@ void GPSDateTime::idle(void) {
 
 
 
-// *************     GPSLatLon      *************
-
+// ***************************************************************************************
+// GPSLatLon
+// ***************************************************************************************
 
 GPSLatLon::GPSLatLon(int inX,int inY)
 	: drawGroup(inX,inY,240,44) {
@@ -547,22 +573,22 @@ void GPSLatLon::drawSelf(void) {
 // ***************************************************************************************
 // A good default modal dialog box to do data field editing. Can be used as a base class.
 
+
 valueEditDbox::valueEditDbox(valueField* inField,const char* alertMsg,screenTypes inType)
 	: alertObj(alertMsg,inField,noteAlert,false,false),
 	kbdUser(this,inType) {
 	
 	rect			aRect;
-	rectObj*		editFrame;
 	
 	ourValueField = inField;								// Hold a pointer to where all this came from. Just in case.
-	setRect(40,100,240,130);								// Set our alertBox size and shape.
-	theMsg->x = theMsg->x + 5;								// Tweaking message size and shape
-	theMsg->y = 20;											// More tweaking.
-	theMsg->height = 60;										// Kick the default message down a bit.
-	theMsg->width = theMsg->width + 30;					// ..
+	setRect(DBOX_X,DBOX_Y,DBOX_W,DBOX_H);				// Set our alertBox size and shape.
+	theMsg->x = theMsg->x + MSG_X;						// Tweaking message size and shape
+	theMsg->y = MSG_Y;										// More tweaking.
+	theMsg->height = MSG_H;									// Kick the default message down a bit.
+	theMsg->width = theMsg->width + MSG_W;				// ..
 	theMsg->calculate();										// All set? recalculate the line breaks.
 	
-	aRect.setRect(20,90,100,17);							// Setup location for the edit box.																				//
+	aRect.setRect(ERECT_X,ERECT_Y,ERECT_W,ERECT_H);	// Setup location for the edit box.																				//
 	editField = new editLabel(&aRect,"");				// Create it.
 	ourTxtPallette.setTypeFace(editField,editText);	// Set the typeFace parameters.
 	editField->setValue(inField->getTextBuff());		// Grab the text.
@@ -619,7 +645,8 @@ void valueField::doAction(void) {
 void valueField::updateValue(const char* newValue) {
 
 	double numValue;
-
+	
+	outln(newValue);
 	if (ourType==aString) {				// We're holdins strings?
 		setValue(newValue);				// Just stuff it in.
 	} else if (ourType==aNumber) {	// Else we're holding a numeric value?
@@ -646,3 +673,13 @@ void valueField::handleCom(stdComs comID) {
 		break;
 	}
 }
+
+
+double valueField::getNumValue(void) {
+
+	return atof(buff);
+}
+
+
+
+
