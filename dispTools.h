@@ -259,7 +259,7 @@ class GPSLatLon :	public drawGroup {
 				GPSLatLon(int inX,int inY);
 	virtual	~GPSLatLon(void);
 	
-				void	setup(void);
+	virtual	void	setup(void);
 	virtual	void idle(void);
 	virtual	void drawSelf(void);
 	

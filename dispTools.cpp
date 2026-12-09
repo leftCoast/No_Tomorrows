@@ -73,7 +73,7 @@ void typeFaceSetup(void) {
 	}
 	aTypeFace = new typeFace(tinyLabel);
 	if (aTypeFace) {
-		aTypeFace->foreColor.setColor(&yellow);
+		aTypeFace->foreColor.setColor(&green);
 		aTypeFace->backColor.setColor(&black);
 		aTypeFace->transparent	= true;
 		aTypeFace->justify		= TEXT_LEFT;
@@ -518,13 +518,13 @@ GPSLatLon::~GPSLatLon(void) {  }
 
 void GPSLatLon::setup(void) {
 
-	latLabel = new erasableText(0,0,width,height);				// Create the label
-	ourTxtPallette.setTypeFace(latLabel,timeDatePos);
-	addObj(latLabel);															// Hook it up.
-	lonLabel = new erasableText(0,24,width,height);	//
-	ourTxtPallette.setTypeFace(lonLabel,timeDatePos);
-	addObj(lonLabel);															//
-	hookup();																	// Fire up the machine.
+	latLabel = new erasableText(0,0,width,height);		// Create the label
+	ourTxtPallette.setTypeFace(latLabel,timeDatePos);	//
+	addObj(latLabel);												// Hook it up.
+	lonLabel = new erasableText(0,24,width,height);		//
+	ourTxtPallette.setTypeFace(lonLabel,timeDatePos);	//
+	addObj(lonLabel);												//
+	hookup();														// Fire up the machine.
 }
 
 
