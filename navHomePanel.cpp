@@ -1,3 +1,4 @@
+#include <twoDMath.h>
 #include <rectArrange.h>
 #include <navigation.h>
 #include <navOS.h>
@@ -26,6 +27,7 @@
 #define LAT_LON_X					60
 #define LAT_LON_Y					375	
 
+#define ANCHOR_WATCH_MS			100
 
 
 // *****************************************************
@@ -34,7 +36,11 @@
 
 
 navHomePanel::navHomePanel(void)
-	  : homePanel() { ourOS.setScr(false); }
+	: homePanel() {
+	
+	ourOS.setScr(false);
+	anchorTimer = new timeObj(ANCHOR_WATCH_MS);
+}
 
 
 navHomePanel::~navHomePanel(void) {  }
@@ -43,53 +49,80 @@ navHomePanel::~navHomePanel(void) {  }
 void navHomePanel::setup(void) {
 
 	rect			iconBar;
+	rect			aRect;
 	iconArrange	spreader;
 	int			defX;
 	int			defY;
 	
 	fixLED* fixLight = new fixLED(FIX_X,FIX_Y);
-	fixLight->setColors(&green,&red);
-	addObj(fixLight);
+	if (fixLight) {
+		fixLight->setColors(&green,&red);
+		addObj(fixLight);
+	}
 	
 	GPSDateTime* clock = new GPSDateTime(DATE_TIME_X,DATE_TIME_Y);
-	addObj(clock);
+	if (clock) {
+		addObj(clock);
+	}
 	
 	GPSLatLon* latLonReadout = new GPSLatLon(LAT_LON_X,LAT_LON_Y);
-	addObj(latLonReadout);
-	
-	speedBox* knotGauge = new speedBox(SPEED_RECT,"Kn","Speed",1);
-	if (knotGauge) {
-		knotGauge->setHandler(ourNavigator->knotMeter);
-		addObj(knotGauge);
+	if (latLonReadout) {
+		addObj(latLonReadout);
 	}
 	
-	depthBox* depthGauge = new depthBox(DEPTH_RECT,"Fm","Depth",1);
-	if (depthGauge) {
-		depthGauge->setHandler(ourNavigator->depthSounder);
-		addObj(depthGauge);
+	if (ourNavigator->anchored()) {
+		aRect.setRect(10,30,300,300);															
+		circleObj*	theRing = new circleObj(&aRect,&white);
+		if (theRing) {
+			centerPt = aRect.getCenter();
+			ourLoc = aRect.getCenter();
+			addObj(theRing);
+		}
+		aRect.insetRect(145);
+		circleObj*	theCenter = new circleObj(&aRect,&white);
+		if (theCenter) {
+			addObj(theCenter);
+		}
+		
+		aRect.insetRect(1);
+		locDot = new circleObj(&aRect,&green);
+		distMapper = new mapper(0,ourNavigator->getRadius(),0,150);
+		if (locDot && distMapper) {
+			setDotLoc();
+			addObj(locDot);
+		}
+		
+		delay(5);
+		
+	} else {
+		speedBox* knotGauge = new speedBox(SPEED_RECT,"Kn","Speed",1);
+		if (knotGauge) {
+			knotGauge->setHandler(ourNavigator->knotMeter);
+			addObj(knotGauge);
+		}
+		
+		depthBox* depthGauge = new depthBox(DEPTH_RECT,"Fm","Depth",1);
+		if (depthGauge) {
+			depthGauge->setHandler(ourNavigator->depthSounder);
+			addObj(depthGauge);
+		}
+		
+		bearingBox* bearingGauge = new bearingBox(BEARING_RECT,"Deg m","Bearing",0);
+		if (bearingGauge) {
+			addObj(bearingGauge);
+		}
+		
+		distanceBox* distanceGauge = new distanceBox(DISTANCE_RECT,"N mi","Distance",2);
+		if (distanceGauge) {
+			addObj(distanceGauge);
+		}
+		
+		COGBox* COGGauge = new COGBox(COG_RECT,"Deg m","COG",0);
+		if (COGGauge) {
+			addObj(COGGauge);
+		}
 	}
 	
-	bearingBox* bearingGauge = new bearingBox(BEARING_RECT,"Deg m","Bearing",0);
-	if (bearingGauge) {
-		addObj(bearingGauge);
-	}
-	
-	distanceBox* distanceGauge = new distanceBox(DISTANCE_RECT,"N mi","Distance",2);
-	if (distanceGauge) {
-		addObj(distanceGauge);
-	}
-	
-	COGBox* COGGauge = new COGBox(COG_RECT,"Deg m","COG",0);
-	if (COGGauge) {
-		addObj(COGGauge);
-	}
-	/*
-	barometerBox* baroBox = new barometerBox(COG_RECT,"InHg","Air PSI",2);
-	if (baroBox) {
-		baroBox->setHandler(ourNavigator->barometer);
-		viewList.addObj(baroBox);
-	}
-	*/
 	
 	// Setting up the spreader for the icon list across the bottom of the display.
 	
@@ -127,12 +160,70 @@ void navHomePanel::setup(void) {
 void navHomePanel::drawSelf(void) {
 
 	screen->fillScreen(&black);
-	//screen->drawRect(0,420,60,480,&red);
 	ourOS.setScr(true);
 }
 
+/*
+void  navHomePanel::setDotLoc(void) {
 
-void navHomePanel::loop(void) {  }
+	double	distance;
+	double	angle;
+	double	radians;
+	point		newLoc;
+	twoDPt	vector;
+	
+	if (ourNavigator->haveFix()) {
+		distance = ourNavigator->distFromAnchor();	// Grab distance in feet.
+		distance = distMapper->map(distance);			// Convert distance to pixels.
+		angle = ourNavigator->courseFromAnchor();		// Grab angle in degrees North being zero.
+		angle = angle + 90;									// Math version with zeop being east.
+		radians = degToRad(angle);							// Math wants radians.
+		vector.setPtPolar(distance,radians);			// Set it in as a vector.
+		newLoc.x = round(vector.getX());					// This shoule be the x locaton of our boat.
+		newLoc.y = round(vector.getY());					// And the y location.
+		newLoc.x = newLoc.x + centerPt.x;				// Move it to the circle.
+		newLoc.y = newLoc.y + centerPt.y;				//
+		locDot->centerRect(&newLoc);						// Move the boat.
+	}
+}
+*/
+	
+void  navHomePanel::setDotLoc(void) {
+
+	double	distance;
+	double	angle;
+	double	radians;
+	point		newLoc;
+	twoDPt	vector;
+	
+	if (ourNavigator->haveFix()) {
+		distance = ourNavigator->distFromAnchor();	// Grab distance in feet.
+		Serial.println(distance);
+		angle = ourNavigator->courseFromAnchor();		// Grab angle in degrees North being zero.
+		Serial.println(angle);
+		Serial.println("---");
+		angle = angle + 90;									// Math version with zeop being east.
+		radians = degToRad(angle);							// Math wants radians.
+		vector.setPtPolar(distance,radians);			// Set it in as a vector.
+		newLoc.x = round(distMapper->map(vector.getX()));
+		newLoc.y = round(distMapper->map(vector.getY()));
+		newLoc.x = newLoc.x + centerPt.x;				// Move it to the circle.
+		newLoc.y = newLoc.y + centerPt.y;				//
+		locDot->centerRect(&newLoc);						// Move the boat.
+		locDot->setNeedRefresh();
+	}
+}	
+
+		
+void navHomePanel::loop(void) {
+
+	if (ourNavigator->anchored()) {
+		if (anchorTimer->ding()) {
+			setDotLoc();
+			anchorTimer->start();
+		}
+	}
+}
 
 
 

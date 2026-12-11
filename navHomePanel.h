@@ -19,9 +19,16 @@ class navHomePanel : public homePanel {
 	virtual	~navHomePanel(void);
 
 	virtual	void	setup(void);
-	virtual	void	loop(void);
 	virtual	void	drawSelf(void);
-				
+				void	setDotLoc(void);
+	virtual	void	loop(void);
+
+	
+				timeObj*	anchorTimer;
+				rectObj*	locDot;
+				mapper*	distMapper;
+				point		centerPt;
+				point		ourLoc;		
 };
 
 #endif
