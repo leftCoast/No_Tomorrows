@@ -646,7 +646,6 @@ void valueField::updateValue(const char* newValue) {
 
 	double numValue;
 	
-	outln(newValue);
 	if (ourType==aString) {				// We're holdins strings?
 		setValue(newValue);				// Just stuff it in.
 	} else if (ourType==aNumber) {	// Else we're holding a numeric value?
